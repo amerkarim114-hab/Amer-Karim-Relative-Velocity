@@ -163,7 +163,7 @@ $('btnWind').onclick = function(){
     ['Ground velocity', '(' + fmt(r.groundX, 2) + ', ' + fmt(r.groundY, 2) + ')'],
     ['Ground speed', fmt(r.groundSpeed, 2) + ''],
     ['Track angle', fmt(r.track, 2) + ' degrees'],
-    ['Difference from the heading', fmt(r.drift, 2) + ' degrees']
+    ['Difference from the heading', fmt(r.drift > 180 ? r.drift - 360 : r.drift, 2) + ' degrees, negative meaning left of the heading']
   ]);
 };
 $('btnStraight').onclick(); $('btnShort').onclick(); $('btnRel').onclick(); $('btnWind').onclick();
