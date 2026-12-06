@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer Karim — Relative Velocity and River Crossings</title>
+<style>
+:root{--bg:#0f1117;--card:#171a23;--line:#2a2f3d;--txt:#e8eaf0;--dim:#9aa3b5;--acc:#4da3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:26px 20px 8px;max-width:920px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+header p{color:var(--dim);margin:0;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:10px 20px 40px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.hint{color:var(--dim);font-size:13px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--dim);gap:4px}
+input,select{background:#0d1017;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:15px;width:130px}
+input.wide{width:220px}
+button{background:var(--acc);color:#08101c;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.out{margin-top:12px;font-size:15px}
+.out table{border-collapse:collapse;width:100%}
+.out td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.out td:first-child{color:var(--dim);width:42%}
+.err{color:#ff8a8a}
+footer{max-width:920px;margin:0 auto;padding:0 20px 30px;color:var(--dim);font-size:13px}
+canvas{width:100%;max-width:840px;background:#0d1017;border:1px solid #2a2f3d;border-radius:10px;display:block;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Relative Velocity and River Crossings</h1>
+  <p>Cross a river straight over or in the shortest time, work out the velocity of one body relative to another, and add an aeroplane velocity to the wind. Built by Amer Karim for Thanawiya physics.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Cross straight over</h2>
+    <p class="hint">The swimmer must head upstream so the current cancels. Speeds in m/s, width in metres.</p>
+    <div class="row">
+      <label>Swimming speed (m/s)<input id="rs" type="number" value="2" step="any"></label>
+      <label>Current speed (m/s)<input id="rc" type="number" value="1" step="any"></label>
+      <label>River width (m)<input id="rw" type="number" value="100" step="any"></label>
+      <button id="btnStraight">Cross straight</button>
+    </div>
+    <div class="out" id="outStraight"></div>
+    <canvas id="plot" width="840" height="340"></canvas>
+  </section>
+  <section class="card">
+    <h2>2. Cross in the shortest time</h2>
+    <p class="hint">Head straight across and accept the drift. Uses the same three numbers.</p>
+    <div class="row">
+      <button id="btnShort">Shortest time</button>
+    </div>
+    <div class="out" id="outShort"></div>
+  </section>
+  <section class="card">
+    <h2>3. One velocity relative to another</h2>
+    <p class="hint">Two speeds and two directions, both measured from the same axis.</p>
+    <div class="row">
+      <label>First speed<input id="q1" type="number" value="3" step="any"></label>
+      <label>First direction (degrees)<input id="d1" type="number" value="90" step="any"></label>
+      <label>Second speed<input id="q2" type="number" value="4" step="any"></label>
+      <label>Second direction (degrees)<input id="d2" type="number" value="0" step="any"></label>
+      <button id="btnRel">Work it out</button>
+    </div>
+    <div class="out" id="outRel"></div>
+  </section>
+  <section class="card">
+    <h2>4. Aeroplane in a wind</h2>
+    <p class="hint">Heading is where the nose points; wind direction is where the wind blows towards.</p>
+    <div class="row">
+      <label>Airspeed<input id="wa" type="number" value="100" step="any"></label>
+      <label>Heading (degrees)<input id="wh" type="number" value="90" step="any"></label>
+      <label>Wind speed<input id="ww" type="number" value="20" step="any"></label>
+      <label>Wind blows towards (degrees)<input id="wt" type="number" value="0" step="any"></label>
+      <button id="btnWind">Work it out</button>
+    </div>
+    <div class="out" id="outWind"></div>
+  </section>
+</main>
+<footer>Amer Karim · relative velocity · directions are measured anticlockwise from the positive x axis (east), and 0 degrees across means straight over the river.</footer>
+<script src="lib.js"></script>
+<script>
+function $(id){ return document.getElementById(id); }
+function num(id){ var v = $(id).value; if (String(v).trim() === '') return NaN; return Number(v); }
+function fmt(v, dp){
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  var p = Math.pow(10, dp === undefined ? 4 : dp), r = Math.round(v * p) / p;
+  if (Object.is(r, -0)) r = 0;
+  return String(r);
+}
+function table(el, pairs){
+  var h = '<table>';
+  for (var i = 0; i < pairs.length; i++) h += '<tr><td>' + pairs[i][0] + '</td><td>' + pairs[i][1] + '</td></tr>';
+  el.innerHTML = h + '</table>';
+}
+function fail(el, m){ el.innerHTML = '<span class="err">' + m + '</span>'; }
+
+function drawRiver(headingDeg, current, swim, straight){
+  var c = $('plot'); if (!c || !c.getContext) return;
+  var g = c.getContext('2d'), W = 840, H = 340;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(77,163,255,0.10)'; g.fillRect(80, 60, 680, 220);
+  g.strokeStyle = '#2a2f3d'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(80, 60); g.lineTo(760, 60); g.moveTo(80, 280); g.lineTo(760, 280); g.stroke();
+  g.fillStyle = '#9aa3b5'; g.font = '13px system-ui';
+  g.fillText('near bank', 84, 52); g.fillText('far bank', 84, 298);
+  g.strokeStyle = '#fbbf24'; g.lineWidth = 2;
+  for (var i = 0; i < 4; i++) { g.beginPath(); g.moveTo(140 + i * 150, 170); g.lineTo(220 + i * 150, 170); g.stroke(); }
+  g.fillStyle = '#fbbf24'; g.fillText('current ' + fmt(current, 2) + ' m/s', 600, 160);
+  var t = headingDeg * Math.PI / 180, px = 180, py = 280;
+  var sx = px + 90 * Math.sin(t), sy = py - 90 * Math.cos(t);
+  g.strokeStyle = '#4ade80'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(px, py); g.lineTo(sx, sy); g.stroke();
+  g.fillStyle = '#4ade80'; g.fillText('heading ' + fmt(headingDeg, 1) + '°', sx + 6, sy);
+  if (straight) {
+    g.strokeStyle = '#e8eaf0'; g.setLineDash([6, 5]); g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(px, py); g.lineTo(px, 60); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#e8eaf0'; g.fillText('resultant: straight across', px + 8, 80);
+  }
+}
+$('btnStraight').onclick = function(){
+  var r = RelLib.crossStraight(num('rs'), num('rc'), num('rw'));
+  if (!r.ok) { fail($('outStraight'), r.reason); return; }
+  table($('outStraight'), [
+    ['Head upstream at', fmt(r.heading, 3) + ' degrees from straight across'],
+    ['Speed straight across', fmt(r.acrossSpeed, 3) + ' m/s'],
+    ['Time to cross', fmt(r.time, 3) + ' s'],
+    ['Drift downstream', '0 m']
+  ]);
+  drawRiver(r.heading, num('rc'), num('rs'), true);
+};
+$('btnShort').onclick = function(){
+  var r = RelLib.crossShortest(num('rs'), num('rc'), num('rw'));
+  if (!r.ok) { fail($('outShort'), r.reason); return; }
+  table($('outShort'), [
+    ['Head straight across, so the time is the shortest', fmt(r.time, 3) + ' s'],
+    ['Drift downstream', fmt(r.drift, 3) + ' m'],
+    ['Resultant speed', fmt(r.resultant, 3) + ' m/s'],
+    ['Resultant angle from straight across', fmt(r.angle, 3) + ' degrees'],
+    ['Compare with the straight crossing', 'straight over takes ' + fmt(num('rw') / (num('rs') * Math.cos(Math.asin(Math.min(1, num('rc') / num('rs'))))), 3) + ' s when that is possible']
+  ]);
+  drawRiver(0, num('rc'), num('rs'), false);
+};
+$('btnRel').onclick = function(){
+  var r = RelLib.relative(num('q1'), num('d1'), num('q2'), num('d2'));
+  if (!r.ok) { fail($('outRel'), r.reason); return; }
+  table($('outRel'), [
+    ['Velocity of the first relative to the second', '(' + fmt(r.x, 3) + ', ' + fmt(r.y, 3) + ') m/s'],
+    ['Size', fmt(r.mag, 3) + ' m/s'],
+    ['Direction', fmt(r.angle, 2) + ' degrees from the positive x axis'],
+    ['The other way round', fmt(RelLib.relative(num('q2'), num('d2'), num('q1'), num('d1')).mag, 3) + ' m/s, opposite direction']
+  ]);
+};
+$('btnWind').onclick = function(){
+  var r = RelLib.wind(num('wa'), num('wh'), num('ww'), num('wt'));
+  if (!r.ok) { fail($('outWind'), r.reason); return; }
+  table($('outWind'), [
+    ['Aircraft velocity', '(' + fmt(r.airX, 2) + ', ' + fmt(r.airY, 2) + ')'],
+    ['Wind velocity', '(' + fmt(r.windX, 2) + ', ' + fmt(r.windY, 2) + ')'],
+    ['Ground velocity', '(' + fmt(r.groundX, 2) + ', ' + fmt(r.groundY, 2) + ')'],
+    ['Ground speed', fmt(r.groundSpeed, 2) + ''],
+    ['Track angle', fmt(r.track, 2) + ' degrees'],
+    ['Difference from the heading', fmt(r.drift, 2) + ' degrees']
+  ]);
+};
+$('btnStraight').onclick(); $('btnShort').onclick(); $('btnRel').onclick(); $('btnWind').onclick();
+
+</script>
+</body>
+</html>
