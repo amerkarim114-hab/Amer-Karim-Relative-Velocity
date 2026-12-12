@@ -1,0 +1,334 @@
+[
+  {
+    "name": "direct crossing",
+    "input": "straight 2 1 100",
+    "expected": [
+      30,
+      1.7320508075688772,
+      57.73502691896258,
+      0
+    ]
+  },
+  {
+    "name": "no current direct",
+    "input": "straight 4 0 100",
+    "expected": [
+      0,
+      4,
+      25,
+      0
+    ]
+  },
+  {
+    "name": "equal speeds cannot cancel current",
+    "input": "straight 1 1 100",
+    "expected": "NO_STRAIGHT_CROSSING"
+  },
+  {
+    "name": "faster current cannot cancel",
+    "input": "straight 1 2 100",
+    "expected": "NO_STRAIGHT_CROSSING"
+  },
+  {
+    "name": "shortest crossing",
+    "input": "shortest 2 1 100",
+    "expected": [
+      50,
+      50,
+      2.23606797749979,
+      26.56505117707799
+    ]
+  },
+  {
+    "name": "faster current still crosses with drift",
+    "input": "shortest 1 2 100",
+    "expected": [
+      100,
+      200,
+      2.23606797749979,
+      63.43494882292201
+    ]
+  },
+  {
+    "name": "3-4-5 vector",
+    "input": "relative 3 90 4 0",
+    "expected": [
+      -4,
+      3,
+      5,
+      143.130102354156
+    ]
+  },
+  {
+    "name": "reversed vectors",
+    "input": "relative 4 0 3 90",
+    "expected": [
+      4,
+      -3,
+      5,
+      323.130102354156
+    ]
+  },
+  {
+    "name": "same velocity means no angle",
+    "input": "relative 8 450 8 90",
+    "expected": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "west quadrant",
+    "input": "relative 4 180 1 0",
+    "expected": [
+      -5,
+      0,
+      5,
+      180
+    ]
+  },
+  {
+    "name": "east quadrant",
+    "input": "relative 4 360 1 0",
+    "expected": [
+      3,
+      0,
+      3,
+      0
+    ]
+  },
+  {
+    "name": "normalizes negative angle",
+    "input": "relative 4 -90 1 90",
+    "expected": [
+      0,
+      -5,
+      5,
+      270
+    ]
+  },
+  {
+    "name": "wind vector addition",
+    "input": "wind 100 90 20 0",
+    "expected": [
+      0,
+      100,
+      20,
+      0,
+      20,
+      100,
+      101.9803902718557,
+      78.69006752597979,
+      -11.309932474020215
+    ]
+  },
+  {
+    "name": "opposed wind at equal speed",
+    "input": "wind 100 0 100 180",
+    "expected": [
+      100,
+      0,
+      -100,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "calm track",
+    "input": "wind 100 90 0 270",
+    "expected": [
+      0,
+      100,
+      0,
+      0,
+      0,
+      100,
+      100,
+      90,
+      0
+    ]
+  },
+  {
+    "name": "left drift positive in math convention",
+    "input": "wind 4 0 3 90",
+    "expected": [
+      4,
+      0,
+      0,
+      3,
+      4,
+      3,
+      5,
+      36.869897645844,
+      36.869897645844
+    ]
+  },
+  {
+    "name": "negative swim speed",
+    "input": "shortest -1 0 10",
+    "expected": "INVALID_INPUT"
+  },
+  {
+    "name": "negative current",
+    "input": "straight 1 -1 10",
+    "expected": "INVALID_INPUT"
+  },
+  {
+    "name": "zero width",
+    "input": "straight 1 0 0",
+    "expected": "INVALID_INPUT"
+  },
+  {
+    "name": "negative first speed",
+    "input": "relative -4 0 3 90",
+    "expected": "INVALID_INPUT"
+  },
+  {
+    "name": "negative wind speed",
+    "input": "wind 1 0 -1 180",
+    "expected": "INVALID_INPUT"
+  },
+  {
+    "name": "malformed number",
+    "input": "relative 100 0xff 20 0",
+    "expected": "INVALID_INPUT"
+  },
+  {
+    "name": "overflow",
+    "input": "wind 1e308 0 1e308 0",
+    "expected": "OUT_OF_RANGE"
+  },
+  {
+    "name": "missing direction",
+    "input": "wind 100 90 20",
+    "expected": "INVALID_INPUT"
+  },
+  {
+    "name": "unknown mode",
+    "input": "unknown 1",
+    "expected": "UNKNOWN_MODE"
+  },
+  {
+    "name": "zero-current crossing 1",
+    "input": "shortest 1 0 121",
+    "expected": [
+      121.0,
+      0,
+      1,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 2",
+    "input": "shortest 2 0 196",
+    "expected": [
+      98.0,
+      0,
+      2,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 3",
+    "input": "shortest 7 0 37",
+    "expected": [
+      5.285714285714286,
+      0,
+      7,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 4",
+    "input": "shortest 1 0 36",
+    "expected": [
+      36.0,
+      0,
+      1,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 5",
+    "input": "shortest 2 0 138",
+    "expected": [
+      69.0,
+      0,
+      2,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 6",
+    "input": "shortest 4 0 183",
+    "expected": [
+      45.75,
+      0,
+      4,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 7",
+    "input": "shortest 3 0 38",
+    "expected": [
+      12.666666666666666,
+      0,
+      3,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 8",
+    "input": "shortest 1 0 170",
+    "expected": [
+      170.0,
+      0,
+      1,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 9",
+    "input": "shortest 1 0 35",
+    "expected": [
+      35.0,
+      0,
+      1,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 10",
+    "input": "shortest 4 0 138",
+    "expected": [
+      34.5,
+      0,
+      4,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 11",
+    "input": "shortest 8 0 135",
+    "expected": [
+      16.875,
+      0,
+      8,
+      0
+    ]
+  },
+  {
+    "name": "zero-current crossing 12",
+    "input": "shortest 7 0 53",
+    "expected": [
+      7.571428571428571,
+      0,
+      7,
+      0
+    ]
+  }
+]
